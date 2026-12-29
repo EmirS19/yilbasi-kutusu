@@ -17,23 +17,40 @@ function canlariCiz(kayip) {
 function kart(html, sinif = "") { const k = $("#kart"); k.className = "kart " + sinif; k.innerHTML = html; $("#ortu").classList.add("acik"); }
 function kartKapat() { $("#ortu").classList.remove("acik"); if (document.activeElement) document.activeElement.blur(); }
 
-// Şifre düz yazı olarak durmasın diye özeti tutulur; büyük/küçük ve ı/i farkı önemsiz.
-const ozet = (s) => { let h = 2166136261; for (const c of "kutu:" + s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } return h; };
-const SIFRE = 1107217552;
-const sade = (s) => s.trim().replace(/[İIı]/g, "i").toLowerCase();
-
-function canIste(sonra) {
-  const M = METIN.canBitti;
-  kart(`<img class="kart-resim" src="g/ayi2.webp" alt="Üşümüş ayıcık"><h2>${M.baslik}</h2><p>${M.yazi}</p>
+// Şifre soran kart. hazirla(anahtar) kart kapanmadan biter (video çözme gibi), sonucu tamam'a gider.
+function sifreKarti(M, resim, { vazgec, hazirla = (a) => a, tamam }) {
+  kart(`<img class="kart-resim" src="g/${resim}.webp" alt=""><h2>${M.baslik}</h2><p>${M.yazi}</p>
     <form autocomplete="off"><input id="sifre" type="text" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Şifre" placeholder="Şifre">
     <button class="dugme" type="submit">${M.dugme}</button></form><p class="hata" role="alert"></p><button class="duz" type="button">Haritaya dön</button>`, "bitti");
-  $("#kart .duz").onclick = () => { kartKapat(); haritayaDon(); };
-  $("#kart form").onsubmit = (e) => {
-    e.preventDefault();
-    if (ozet(sade($("#sifre").value)) === SIFRE) {
-      Kayit.veri.can = Kayit.EN_COK; Kayit.yaz(); canlariCiz(); Ses.zafer(); kartKapat(); kalpYagdir(); setTimeout(sonra, 900);
-    } else { $("#kart .hata").textContent = M.yanlis; $("#sifre").value = ""; Ses.ah(); const k = $("#kart"); k.classList.remove("salla"); void k.offsetWidth; k.classList.add("salla"); }
+  const f = $("#kart form"), g = $("#sifre"), b = $(".dugme", f), h = $("#kart .hata");
+  $("#kart .duz").onclick = () => { kartKapat(); vazgec && vazgec(); };
+  f.onsubmit = async (e) => {
+    e.preventDefault(); if (b.disabled) return;
+    b.disabled = true; b.textContent = METIN.bekle; h.textContent = "";
+    let sonuc = null, hata = METIN.yanlis;
+    try { const a = await Kasa.anahtar(g.value); if (a) { hata = METIN.acilmadi; sonuc = await hazirla(a); } } catch (x) { hata = METIN.acilmadi; }
+    if (!f.isConnected || !$("#ortu").classList.contains("acik")) return; // beklerken kart kapatıldı
+    b.disabled = false; b.textContent = M.dugme;
+    if (sonuc) { kartKapat(); return tamam(sonuc); }
+    h.textContent = hata; if (hata === METIN.yanlis) g.value = ""; Ses.ah(); const k = $("#kart"); k.classList.remove("salla"); void k.offsetWidth; k.classList.add("salla");
   };
+}
+function canIste(sonra) {
+  sifreKarti(METIN.canBitti, "ayi2", { vazgec: haritayaDon, tamam: () => { Kayit.veri.can = Kayit.EN_COK; Kayit.yaz(); canlariCiz(); Ses.zafer(); kalpYagdir(); setTimeout(sonra, 900); } });
+}
+
+// ---- özel oyun: üç bölüm bitince haritada açılır, şifreyle çözülen video oynar
+function ozelIste() {
+  Kasa.indir().catch(() => {}); // şifre yazılırken insin
+  sifreKarti(METIN.ozel, "ayi1", { hazirla: (a) => Kasa.video(a), tamam: ozelOynat });
+}
+function ozelOynat(adres) {
+  const e = $("#ozel");
+  e.innerHTML = `<video playsinline muted src="${adres}"></video><button class="yuvarlak" aria-label="Haritaya dön"><svg viewBox="0 0 24 24"><path class="cizgi" d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+  const v = $("video", e); v.muted = true; // telefon ancak sessiz videoyu kendiliğinden başlatır; müzik oyundan gelir
+  e.classList.add("acik"); Ses.muzik("agac");
+  v.onclick = () => v.paused && v.play(); v.play().catch(() => (v.controls = true));
+  $("button", e).onclick = () => { Ses.tik(); e.classList.remove("acik"); e.innerHTML = ""; URL.revokeObjectURL(adres); Ses.muzik("harita"); };
 }
 function kalpYagdir(n = 16, yer = $("#sahne")) {
   for (let i = 0; i < n; i++) {
@@ -51,7 +68,7 @@ function haritaCiz() {
       const n = d * 3 + i, durum = n < v.biten ? "acildi" : n === v.biten && n < 3 ? "sirada" : "kilitli", b = METIN.bolumler[n];
       const ic = durum === "acildi" ? `<img src="g/h-${b.hediye}.webp" alt="">` : durum === "sirada" ? `<img src="g/kutu.webp" alt="">` : `<svg viewBox="0 0 24 24"><path d="M7 10V7.500a5 5 0 0110 0V10h.500A1.500 1.500 0 0119 11.500v8a1.500 1.500 0 01-1.500 1.500h-11A1.500 1.500 0 015 19.500v-8A1.500 1.500 0 016.500 10zm2.500 0h5V7.500a2.500 2.500 0 00-5 0z"/></svg>`;
       return `<button class="durak ${durum}" style="left:${x}%;top:${y}%" data-n="${n}" aria-label="${n + 1}. bölüm${b ? ", " + b.ad : ""}${durum === "kilitli" ? ", kilitli" : ""}"><span class="ic">${ic}</span><b>${n + 1}</b></button>`;
-    }).join("")}</section>`).join("");
+    }).join("")}${d === 0 && v.biten >= 3 ? `<button class="durak sirada" id="ozel-durak" style="left:62%;top:26%" aria-label="Özel oyun"><span class="ic"><img src="g/kalp.webp" alt=""></span></button>` : ""}</section>`).join("");
   canlariCiz();
 }
 function haritayaDon(ilk) {
@@ -60,6 +77,7 @@ function haritayaDon(ilk) {
 }
 $("#harita-kay").addEventListener("click", (e) => {
   const d = e.target.closest(".durak"); if (!d) return;
+  if (d.id === "ozel-durak") { Ses.tik(); return ozelIste(); }
   const n = +d.dataset.n;
   if (n >= 3 || n > Kayit.veri.biten) { Ses.kon(); titre(12); d.classList.remove("hayir"); void d.offsetWidth; return d.classList.add("hayir"); }
   Ses.tik();
@@ -124,7 +142,7 @@ function hediyeAc(n) {
   };
   $(".hediye .dugme", e).onclick = () => {
     e.classList.remove("acik", "acildi"); e.innerHTML = ""; haritayaDon(); // boşaltılmazsa görünmez hâlde oyunun üstünde kalıp tıklamaları yutuyordu
-    if (ilk && Kayit.veri.biten === 3) setTimeout(() => { kart(`<img class="kart-resim" src="g/ayi1.webp" alt="Kalbe sarılan ayıcık"><h2>${METIN.hepsiBitti}</h2><p></p><button class="dugme">Tamam</button>`); $("#kart .dugme").onclick = kartKapat; kalpYagdir(26, $("#yagmur")); }, 900);
+    if (ilk && Kayit.veri.biten === 3) setTimeout(() => { if (Sahne.simdi !== "harita" || $("#ortu").classList.contains("acik")) return; ozelIste(); kalpYagdir(26, $("#yagmur")); }, 900);
   };
 }
 
