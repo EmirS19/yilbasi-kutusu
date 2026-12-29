@@ -3,18 +3,15 @@ const Sahne = {
   ac(id) { document.querySelectorAll(".ekran").forEach((e) => e.classList.toggle("acik", e.id === id)); this.simdi = id; },
 };
 const kacis = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const isim = (() => { try { return decodeURIComponent(location.hash.slice(1)).trim().slice(0, 20); } catch (e) { return ""; } })();
 const KALP = '<svg viewBox="0 0 24 22"><path d="M12 21C5 15.500 1 11.700 1 7.200 1 3.700 3.700 1 7 1c2 0 3.900 1 5 2.700C13.100 2 15 1 17 1c3.300 0 6 2.700 6 6.200 0 4.500-4 8.300-11 13.800z"/></svg>';
 
 // ---- canlar
 function canlariCiz(kayip) {
   document.querySelectorAll("[data-canlar]").forEach((e) => {
-    e.innerHTML = [0, 1, 2].map((i) => `<span class="can ${i < Kayit.veri.can ? "" : "bos"} ${kayip && i === Kayit.veri.can ? "gitti" : ""}">${KALP}</span>`).join("");
+    e.innerHTML = Array.from({ length: Kayit.EN_COK }, (_, i) => `<span class="can ${i < Kayit.veri.can ? "" : "bos"} ${kayip && i === Kayit.veri.can ? "gitti" : ""}">${KALP}</span>`).join("");
     e.setAttribute("aria-label", Kayit.veri.can + " can");
   });
 }
-let bildirimZ;
-function bildir(m) { const e = $("#bildirim"); e.textContent = m; e.classList.add("acik"); clearTimeout(bildirimZ); bildirimZ = setTimeout(() => e.classList.remove("acik"), 2600); }
 
 // ---- kart
 function kart(html, sinif = "") { const k = $("#kart"); k.className = "kart " + sinif; k.innerHTML = html; $("#ortu").classList.add("acik"); }
@@ -26,7 +23,7 @@ const SIFRE = 1107217552;
 const sade = (s) => s.trim().replace(/[İIı]/g, "i").toLowerCase();
 
 function canIste(sonra) {
-  const M = METIN.canBitti; let yanlis = 0;
+  const M = METIN.canBitti;
   kart(`<img class="kart-resim" src="g/ayi2.webp" alt="Üşümüş ayıcık"><h2>${M.baslik}</h2><p>${M.yazi}</p>
     <form autocomplete="off"><input id="sifre" type="text" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Şifre" placeholder="Şifre">
     <button class="dugme" type="submit">${M.dugme}</button></form><p class="hata" role="alert"></p><button class="duz" type="button">Haritaya dön</button>`, "bitti");
@@ -34,8 +31,8 @@ function canIste(sonra) {
   $("#kart form").onsubmit = (e) => {
     e.preventDefault();
     if (ozet(sade($("#sifre").value)) === SIFRE) {
-      Kayit.veri.can = 3; Kayit.yaz(); canlariCiz(); Ses.zafer(); kartKapat(); bildir(M.dogru); kalpYagdir(); setTimeout(sonra, 900);
-    } else { $("#kart .hata").textContent = M.yanlis[yanlis++ % M.yanlis.length]; $("#sifre").value = ""; Ses.ah(); const k = $("#kart"); k.classList.remove("salla"); void k.offsetWidth; k.classList.add("salla"); }
+      Kayit.veri.can = Kayit.EN_COK; Kayit.yaz(); canlariCiz(); Ses.zafer(); kartKapat(); kalpYagdir(); setTimeout(sonra, 900);
+    } else { $("#kart .hata").textContent = M.yanlis; $("#sifre").value = ""; Ses.ah(); const k = $("#kart"); k.classList.remove("salla"); void k.offsetWidth; k.classList.add("salla"); }
   };
 }
 function kalpYagdir(n = 16, yer = $("#sahne")) {
@@ -50,7 +47,7 @@ const YERLER = [[[47, 80], [69, 58], [38, 42]], [[43, 81], [72, 62], [29, 47]], 
 function haritaCiz() {
   const v = Kayit.veri;
   $("#harita-kay").innerHTML = [2, 1, 0].map((d) => `<section class="dunya d${d}"><img src="g/harita-${d}.webp" alt="">
-    <h2 class="tabela">${METIN.dunyalar[d].ad}</h2>${YERLER[d].map(([x, y], i) => {
+    <h2 class="tabela">${METIN.dunyalar[d]}</h2>${YERLER[d].map(([x, y], i) => {
       const n = d * 3 + i, durum = n < v.biten ? "acildi" : n === v.biten && n < 3 ? "sirada" : "kilitli", b = METIN.bolumler[n];
       const ic = durum === "acildi" ? `<img src="g/h-${b.hediye}.webp" alt="">` : durum === "sirada" ? `<img src="g/kutu.webp" alt="">` : `<svg viewBox="0 0 24 24"><path d="M7 10V7.500a5 5 0 0110 0V10h.500A1.500 1.500 0 0119 11.500v8a1.500 1.500 0 01-1.500 1.500h-11A1.500 1.500 0 015 19.500v-8A1.500 1.500 0 016.500 10zm2.500 0h5V7.500a2.500 2.500 0 00-5 0z"/></svg>`;
       return `<button class="durak ${durum}" style="left:${x}%;top:${y}%" data-n="${n}" aria-label="${n + 1}. bölüm${b ? ", " + b.ad : ""}${durum === "kilitli" ? ", kilitli" : ""}"><span class="ic">${ic}</span><b>${n + 1}</b></button>`;
@@ -63,14 +60,14 @@ function haritayaDon(ilk) {
 }
 $("#harita-kay").addEventListener("click", (e) => {
   const d = e.target.closest(".durak"); if (!d) return;
-  const n = +d.dataset.n; Ses.tik();
-  if (n >= 3) return bildir(METIN.dunyalar[Math.floor(n / 3)].kilit);
-  if (n > Kayit.veri.biten) return bildir(METIN.siraKilit);
+  const n = +d.dataset.n;
+  if (n >= 3 || n > Kayit.veri.biten) { Ses.kon(); titre(12); d.classList.remove("hayir"); void d.offsetWidth; return d.classList.add("hayir"); }
+  Ses.tik();
   tanit(n);
 });
 function tanit(n) {
   const b = METIN.bolumler[n], bitti = n < Kayit.veri.biten, ornek = ["kat", "c1", "ayi0"][n];
-  kart(`<span class="rozet">${n + 1}. kutu</span><img class="kart-resim" src="g/${bitti ? "h-" + b.hediye : ornek}.webp" alt=""><h2>${bitti ? b.hediyeAd : b.ad}</h2><p>${bitti ? b.hediyeYazi : b.nasil}</p>
+  kart(`<span class="rozet">${n + 1}. kutu</span><img class="kart-resim" src="g/${bitti ? "h-" + b.hediye : ornek}.webp" alt=""><h2>${b.ad}</h2><p>${b.nasil}</p>
     <button class="dugme" id="oyna">${bitti ? "Tekrar oyna" : "Başla"}</button><button class="duz" type="button">Kapat</button>`);
   $("#kart .duz").onclick = kartKapat;
   $("#oyna").onclick = () => { kartKapat(); Ses.tik(); Kayit.veri.can > 0 ? Oyun.basla(n) : canIste(() => Oyun.basla(n)); };
@@ -115,9 +112,9 @@ $("#karistir").onclick = () => Oyun.o && Oyun.o.karistir && Oyun.o.karistir();
 // ---- hediye açılışı
 function hediyeAc(n) {
   const b = METIN.bolumler[n], ilk = n >= Kayit.veri.biten, e = $("#odul"); let vurus = 0;
-  Kayit.veri.biten = Math.max(Kayit.veri.biten, n + 1); Kayit.veri.can = 3; Kayit.yaz(); canlariCiz(); Ses.muzik(null); Ses.zafer();
+  Kayit.veri.biten = Math.max(Kayit.veri.biten, n + 1); Kayit.yaz(); canlariCiz(); Ses.muzik(null); Ses.zafer();
   e.innerHTML = `<div class="isin"></div><div class="odul-ic"><p class="ipucu">${METIN.kutuyaDokun}</p><button class="kutu-dugme" aria-label="${METIN.kutuyaDokun}"><img src="g/kutu.webp" alt="Hediye kutusu"></button>
-    <div class="hediye"><img src="g/h-${b.hediye}.webp" alt="${b.hediyeAd}"><h2>${b.hediyeAd}</h2><p>${b.hediyeYazi}</p><button class="dugme">Haritaya dön</button></div></div>`;
+    <div class="hediye"><img src="g/h-${b.hediye}.webp" alt="${b.hediyeAd}"><h2>${b.hediyeAd}</h2><button class="dugme">Haritaya dön</button></div></div>`;
   e.classList.remove("acildi"); e.classList.add("acik");
   const k = $(".kutu-dugme", e);
   k.onclick = () => {
@@ -126,8 +123,8 @@ function hediyeAc(n) {
     k.onclick = null; setTimeout(() => { e.classList.add("acildi"); Ses.altin(); Ses.zafer(); kalpYagdir(22, e); titre([30, 40, 80]); }, 260);
   };
   $(".hediye .dugme", e).onclick = () => {
-    e.classList.remove("acik"); haritayaDon();
-    if (ilk && Kayit.veri.biten === 3) setTimeout(() => { kart(`<img class="kart-resim" src="g/ayi1.webp" alt="Kalbe sarılan ayıcık"><h2>${METIN.hepsiBitti.baslik}</h2><p>${METIN.hepsiBitti.yazi}</p><button class="dugme">Tamam</button>`); $("#kart .dugme").onclick = kartKapat; kalpYagdir(26, $("#yagmur")); }, 900);
+    e.classList.remove("acik", "acildi"); e.innerHTML = ""; haritayaDon(); // boşaltılmazsa görünmez hâlde oyunun üstünde kalıp tıklamaları yutuyordu
+    if (ilk && Kayit.veri.biten === 3) setTimeout(() => { kart(`<img class="kart-resim" src="g/ayi1.webp" alt="Kalbe sarılan ayıcık"><h2>${METIN.hepsiBitti}</h2><p></p><button class="dugme">Tamam</button>`); $("#kart .dugme").onclick = kartKapat; kalpYagdir(26, $("#yagmur")); }, 900);
   };
 }
 
@@ -135,11 +132,14 @@ function hediyeAc(n) {
 function sesCiz() { document.querySelectorAll("[data-ses]").forEach((b) => (b.innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/>${Kayit.veri.ses ? '<path class="cizgi" d="M15 9a4 4 0 010 6M17.500 6.500a8 8 0 010 11"/>' : '<path class="cizgi" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/>'}</svg>`)); }
 document.querySelectorAll("[data-ses]").forEach((b) => (b.onclick = () => { Kayit.veri.ses = !Kayit.veri.ses; Kayit.yaz(); Ses.ayar(Kayit.veri.ses); sesCiz(); }));
 document.addEventListener("visibilitychange", () => (document.hidden ? Ses.durdur() : Ses.surdur()));
+// Klavye açılınca kartı görünen alana sığdır
+if (window.visualViewport) visualViewport.addEventListener("resize", () => {
+  const k = Math.max(0, innerHeight - visualViewport.height); $("#sahne").style.setProperty("--klavye", k + "px"); $("#ortu").classList.toggle("klavye", k > 120);
+});
 document.addEventListener("contextmenu", (e) => e.preventDefault());
 
 Kayit.oku(); Ses.ayar(Kayit.veri.ses); sesCiz(); Tuval.kur();
-$("#kapak-baslik").textContent = isim ? METIN.kapakBaslik[0].replace("{isim}", isim) : METIN.kapakBaslik[1];
-$("#kapak-alt").textContent = METIN.kapakAlt;
+$("#kapak-baslik").textContent = METIN.oyunAdi;
 gorselleriYukle((o) => ($("#basla").textContent = `Hazırlanıyor %${Math.round(o * 100)}`)).then(() => {
   const b = $("#basla"); b.disabled = false; b.textContent = Kayit.veri.biten ? "Devam et" : "Başla";
   b.onclick = () => { Ses.baslat(); Ses.tik(); haritayaDon(true); };

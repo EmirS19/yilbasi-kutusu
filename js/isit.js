@@ -7,8 +7,8 @@ function isitOyunu(api) {
 
   function at() {
     const z = isi / 100, r = Math.random();
-    const tur = r < 0.05 ? "altin" : r < 0.78 - z * 0.13 ? "kalp" : "kartopu";
-    l.push({ tur, x: rast(34, T.W - 34), y: -40, vy: rast(150, 190) + z * 80, f: rast(0, TAU), aci: 0, bek: 0 });
+    const tur = r < 0.05 ? "altin" : r < 0.77 - z * 0.13 ? "kalp" : "kartopu";
+    l.push({ tur, x: rast(34, T.W - 34), y: -40, vy: rast(150, 190) + z * 86, f: rast(0, TAU), aci: 0, bek: 0 });
     if (z > 0.4 && buzBek <= 0) { buzBek = rast(4.6, 6.4) - z; l.push({ tur: "buz", x: sinir(ayi.x + rast(-60, 60), 28, T.W - 28), y: 112, vy: 0, f: 0, aci: 0, bek: 0.75 }); }
     sonraki = rast(0.5, 0.74) - z * 0.12;
   }
@@ -26,7 +26,7 @@ function isitOyunu(api) {
       const eski = ayi.x; ayi.x += (ayi.hx - ayi.x) * Math.min(1, dt * 18); ayi.v += ((ayi.x - eski) / Math.max(dt, 0.001) - ayi.v) * Math.min(1, dt * 12);
       ruzgar += ((isi > 45 ? Math.sin(t * 0.55) * 42 : 0) - ruzgar) * Math.min(1, dt);
       if (bitti) { bitti += dt; l = []; return; }
-      isi -= (0.7 + isi * 0.007) * dt; if (isi <= 0) { isi = 22; vur(); }
+      isi -= (0.74 + isi * 0.0075) * dt; if (isi <= 0) { isi = 22; vur(); }
       sonraki -= dt; if (sonraki <= 0) at();
       for (const p of l) {
         if (p.bek > 0) { p.bek -= dt; if (p.bek <= 0) p.vy = 260; continue; }

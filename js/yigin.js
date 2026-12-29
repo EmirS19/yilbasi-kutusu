@@ -2,7 +2,7 @@
 function yiginOyunu(api) {
   const T = Tuval, YER = 7, TOPLAM = 54, ORTAY = 418, TEPSI = 724;
   const KATLAR = [5, 4, 3, 2]; // 25 + 16 + 9 + 4
-  let B, taslar = [], tepsi = [], t = 0, eslesen = 0, bitti = false, gecmis = [], hak = { geri: 3, karis: 1 }, kilit = 0, kareler = [];
+  let B, taslar = [], tepsi = [], t = 0, eslesen = 0, bitti = false, gecmis = [], hak = { geri: 2, karis: 1 }, kilit = 0, kareler = [];
 
   function duzen() {
     B = Math.min(66, (T.W - 34) / 5);
@@ -54,7 +54,7 @@ function yiginOyunu(api) {
     let enIyi = null;
     for (let i = 0; i < 40; i++) {
       kar(liste); taslar.forEach((s, j) => (s.c = liste[j]));
-      const o = coz(14); if (!enIyi || o > enIyi.o) enIyi = { o, l: [...liste] }; if (o >= 0.5) break;
+      const o = coz(14); const u = Math.abs(o - 0.43); if (!enIyi || u < enIyi.u) enIyi = { o, u, l: [...liste] }; if (u < 0.08) break; // ne kolay ne kör şans
     }
     taslar.forEach((s, j) => { s.c = enIyi.l[j]; s.x = s.ex; s.y = -80 - Math.random() * 160; s.bek = s.k * 0.16 + (s.r + s.s) * 0.025; s.acikY = 0; s.b = 1; });
     api.kolaylik = enIyi.o;

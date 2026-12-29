@@ -5,8 +5,9 @@ const rast = (a, b) => a + Math.random() * (b - a);
 const TAU = Math.PI * 2;
 
 const Kayit = {
-  veri: { can: 3, biten: 0, ses: true },
-  oku() { try { Object.assign(this.veri, JSON.parse(localStorage.getItem("yilbasi-kutusu") || "{}")); } catch (e) {} },
+  EN_COK: 2, // can sayısı; bölümler arasında taşınır, yalnız şifreyle dolar
+  veri: { can: 2, biten: 0, ses: true },
+  oku() { try { Object.assign(this.veri, JSON.parse(localStorage.getItem("yilbasi-kutusu") || "{}")); } catch (e) {} this.veri.can = Math.min(this.veri.can, this.EN_COK); },
   yaz() { try { localStorage.setItem("yilbasi-kutusu", JSON.stringify(this.veri)); } catch (e) {} },
 };
 

@@ -12,7 +12,7 @@ function agacOyunu(api) {
   function yeni() {
     const i = konan.length;
     asili = { i, f: rast(0, TAU), dusuyor: false, y: 0, vy: 0, dog: 0,
-      gen: Math.min(118, T.W / 2 - 62), hiz: 1.55 + i * 0.2, w: i < KAT ? kw(i) : 78, img: i < KAT ? G.kat : G.yildiz };
+      gen: Math.min(118, T.W / 2 - 62), hiz: 1.62 + i * 0.21, w: i < KAT ? kw(i) : 78, img: i < KAT ? G.kat : G.yildiz };
     asili.x = 0;
   }
   const askiY = () => 214 - kam;                      // dünya koordinatında asılma yüksekliği
@@ -22,7 +22,7 @@ function agacOyunu(api) {
   }
   function kon() {
     const a = asili, d = a.x - tepeX, yildiz = a.i === KAT;
-    const pay = yildiz ? 26 : Math.max(24, a.w * 0.2);
+    const pay = yildiz ? 25 : Math.max(23, a.w * 0.19);
     if (Math.abs(d) > pay) {
       dusen.push({ img: a.img, w: a.w, x: a.x, y: a.y, vx: Math.sign(d) * 110, vy: -150, aci: 0, va: Math.sign(d) * 3.2 });
       seri = 0; sars = 0.35; asili = null; Ses.ah(); titre(90);
