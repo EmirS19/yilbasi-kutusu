@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Sana küçük bir şey hazırladım</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#101d3f">
+<meta property="og:title" content="Sana küçük bir şey hazırladım">
+<meta property="og:description" content="Üç kutu, üç küçük oyun.">
+<meta property="og:image" content="https://emirs19.github.io/yilbasi-kutusu/g/onizleme.jpg">
+<link rel="icon" href="g/kutu.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<main id="sahne">
+
+  <section id="kapak" class="ekran acik">
+    <img class="kapak-zemin" src="g/bg-agac.webp" alt="">
+    <div class="kapak-ic">
+      <h1 id="kapak-baslik"></h1>
+      <p id="kapak-alt"></p>
+      <img class="kapak-kutu" src="g/kutu.webp" alt="Kırmızı kurdeleli hediye kutusu">
+      <button class="dugme" id="basla" disabled>Hazırlanıyor</button>
+      <small>Sesini açarsan daha güzel</small>
+    </div>
+  </section>
+
+  <section id="harita" class="ekran">
+    <div id="harita-kay"></div>
+    <header class="ust">
+      <div class="canlar" data-canlar></div>
+      <button class="yuvarlak" data-ses aria-label="Sesi aç ya da kapat"></button>
+    </header>
+  </section>
+
+  <section id="oyun" class="ekran">
+    <canvas id="tuval"></canvas>
+    <header class="ust">
+      <button class="yuvarlak" id="geri" aria-label="Haritaya dön"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="ilerleme"><i id="ilerleme"></i><b id="ilerleme-yazi"></b></div>
+      <div class="canlar" data-canlar></div>
+    </header>
+    <footer id="araclar" hidden>
+      <button class="arac" id="geri-al">Geri al <b></b></button>
+      <button class="arac" id="karistir">Karıştır <b></b></button>
+    </footer>
+  </section>
+
+  <div id="ortu" class="ortu"><div id="yagmur"></div><div id="kart" class="kart" role="dialog" aria-modal="true"></div></div>
+  <div id="odul" class="ortu odul"></div>
+  <div id="bildirim" role="status"></div>
+</main>
+<script src="js/metin.js"></script>
+<script src="js/ses.js"></script>
+<script src="js/ortak.js"></script>
+<script src="js/agac.js"></script>
+<script src="js/yigin.js"></script>
+<script src="js/isit.js"></script>
+<script src="js/ana.js"></script>
+</body>
+</html>
